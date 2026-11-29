@@ -230,6 +230,9 @@ int main(void)
 
                 // Restart FVWM
                 int result = system("FvwmCommand 'Restart'");
+                
+                // some bug related to filecabinet
+                system("killall -KILL filecabinet");
 
                 fprintf(stderr, "Restart command returned: %d\n", result);
 

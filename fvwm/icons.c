@@ -1097,11 +1097,12 @@ void DrawIconTitleWindow(
 	return;
 }
 
+
 static
 void DrawIconPixmapWindow(
 	FvwmWindow *fw, Bool reset_bg, XEvent *pev, GC Shadow, GC Relief, int cs)
 {
-	XRectangle r,clip;
+	XRectangle r, clip;
 	Bool cleared = False;
 
 	if (!pev)
@@ -1109,6 +1110,7 @@ void DrawIconPixmapWindow(
 		XMoveWindow(
 			dpy, FW_W_ICON_PIXMAP(fw), fw->icon_g.picture_w_g.x,
 			fw->icon_g.picture_w_g.y);
+
 		if (reset_bg &&
 		    (fw->iconDepth == 1 || fw->iconDepth == Pdepth || Pdefault ||
 		     IS_PIXMAP_OURS(fw)))
@@ -1119,7 +1121,7 @@ void DrawIconPixmapWindow(
 		}
 	}
 
-	/* need to locate the icon pixmap */
+	/* Need to locate the icon pixmap */
 	if (fw->iconPixmap != None)
 	{
 		if (fw->iconDepth == 1 || fw->iconDepth == Pdepth || Pdefault ||
@@ -1130,11 +1132,13 @@ void DrawIconPixmapWindow(
 
 			memset(&fra, 0, sizeof(fra));
 			fra.mask = FRAM_DEST_IS_A_WINDOW;
+
 			if (cs >= 0)
 			{
 				fra.mask |= FRAM_HAVE_ICON_CSET;
 				fra.colorset = &Colorset[cs];
 			}
+
 			r.x = r.y = abs(fw->icon_background_relief) +
 				fw->icon_background_padding;
 			r.width = fw->icon_g.picture_w_g.width -
@@ -1143,6 +1147,7 @@ void DrawIconPixmapWindow(
 			r.height = fw->icon_g.picture_w_g.height -
 				2 * (abs(fw->icon_background_relief) +
 				     fw->icon_background_padding);
+
 			if (pev)
 			{
 				if (!frect_get_intersection(
@@ -1160,6 +1165,9 @@ void DrawIconPixmapWindow(
 				clip.width = r.width;
 				clip.height = r.height;
 			}
+			
+			
+
 			if (draw_icon)
 			{
 				if (!cleared &&
@@ -1167,11 +1175,16 @@ void DrawIconPixmapWindow(
 				     (cs >= 0 &&
 				      Colorset[cs].icon_alpha_percent < 100)))
 				{
+					
+
 					XClearArea(
 						dpy, FW_W_ICON_PIXMAP(fw),
-						clip.x, clip.y, clip.width,
-						clip.height, False);
+						clip.x, clip.y,
+						clip.width, clip.height, False);
+						
+					
 				}
+
 				PGraphicsRenderPixmaps(
 					dpy, FW_W_ICON_PIXMAP(fw),
 					fw->iconPixmap, fw->icon_maskPixmap,
@@ -1186,23 +1199,25 @@ void DrawIconPixmapWindow(
 		}
 		else
 		{
-			/* it's a client pixmap and fvwm is not using
-			 * the root visual The icon window has no 3d
+			/* It's a client pixmap and fvwm is not using
+			 * the root visual. The icon window has no 3d
 			 * border so copy to (0,0) install the root
-			 * colormap temporarily to help the Exceed
-			 * server */
+			 * colormap temporarily to help the Exceed server */
 			if (Scr.bo.do_install_root_cmap)
 				InstallRootColormap();
+
 			XCopyArea(
 				dpy, fw->iconPixmap, FW_W_ICON_PIXMAP(fw),
 				DefaultGC(dpy, Scr.screen), 0, 0,
 				fw->icon_g.picture_w_g.width,
 				fw->icon_g.picture_w_g.height, 0, 0);
+
 			if (Scr.bo.do_install_root_cmap)
 				UninstallRootColormap();
 		}
 	}
-	/* only relieve unshaped icons or icons with a bg that share fvwm's
+
+	/* Only relieve unshaped icons or icons with a bg that share fvwm's
 	 * visual */
 	if ((fw->iconPixmap != None) &&
 	    (!IS_ICON_SHAPED(fw) || fw->icon_background_cs >= 0) &&
@@ -1213,25 +1228,37 @@ void DrawIconPixmapWindow(
 			dpy, FW_W_ICON_PIXMAP(fw), 0, 0,
 			fw->icon_g.picture_w_g.width - 1,
 			fw->icon_g.picture_w_g.height - 1,
-			(fw->icon_background_relief > 0)? Relief:Shadow,
-			(fw->icon_background_relief > 0)? Shadow:Relief,
+			(fw->icon_background_relief > 0) ? Relief : Shadow,
+			(fw->icon_background_relief > 0) ? Shadow : Relief,
 			abs(fw->icon_background_relief));
+
 		RelieveRectangle(
-			dpy, FW_W_ICON_PIXMAP(fw), fw->icon_background_padding, fw->icon_background_padding,
-			fw->icon_g.picture_w_g.width - 1 - fw->icon_background_padding - fw->icon_background_padding,
-			fw->icon_g.picture_w_g.height - 1 - fw->icon_background_padding  - fw->icon_background_padding,
-			(fw->icon_background_relief > 0)? Shadow:Relief,
-			(fw->icon_background_relief > 0)? Relief:Shadow,
+			dpy, FW_W_ICON_PIXMAP(fw),
+			fw->icon_background_padding,
+			fw->icon_background_padding,
+			fw->icon_g.picture_w_g.width - 1 -
+				fw->icon_background_padding -
+				fw->icon_background_padding,
+			fw->icon_g.picture_w_g.height - 1 -
+				fw->icon_background_padding -
+				fw->icon_background_padding,
+			(fw->icon_background_relief > 0) ? Shadow : Relief,
+			(fw->icon_background_relief > 0) ? Relief : Shadow,
 			1);
 		RelieveRectangle(
-			dpy, FW_W_ICON_PIXMAP(fw), (fw->icon_background_padding + 1), (fw->icon_background_padding + 1),
-			fw->icon_g.picture_w_g.width - 1 - (fw->icon_background_padding + 1) - (fw->icon_background_padding + 1),
-			fw->icon_g.picture_w_g.height - 1 - (fw->icon_background_padding + 1)  - (fw->icon_background_padding + 1),
-			(fw->icon_background_relief > 0)? Relief:Shadow,
-			(fw->icon_background_relief > 0)? Shadow:Relief,
+			dpy, FW_W_ICON_PIXMAP(fw),
+			fw->icon_background_padding + 1,
+			fw->icon_background_padding + 1,
+			fw->icon_g.picture_w_g.width - 2 - 1-
+				fw->icon_background_padding -
+				fw->icon_background_padding,
+			fw->icon_g.picture_w_g.height - 2 - 1 -
+				fw->icon_background_padding -
+				fw->icon_background_padding,
+			(fw->icon_background_relief > 0) ? Relief : Shadow,
+			(fw->icon_background_relief > 0) ? Shadow : Relief,
 			1);
 	}
-
 }
 
 void DrawIconWindow(

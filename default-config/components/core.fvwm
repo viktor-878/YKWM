@@ -1,7 +1,5 @@
 PipeRead "ykwm-applications-menu"
 
-PipeRead "readXColors"
-
 MenuStyle * MenuColorset 0, ActiveColorset 0, GrayedColorset 0, TitleColorset 2
 
 # =====================================================================

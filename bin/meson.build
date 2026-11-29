@@ -11,10 +11,13 @@ FvwmCommand = configure_file(
     install_mode: install_mask_755,
 )
 
-ykwm_read_xresource_colors = install_data(
+ykwm_read_xresource_colors = executable(
     'ykwm-read-xresource-colors',
-    install_dir: bindir,
-    install_mode: install_mask_755,
+    'ykwm-read-xresource-colors.c',
+    include_directories: includedirs,
+    link_with: libfvwm3,
+    dependencies: all_found_deps,
+    install: true,
 )
 
 ykwm_animation_speed = install_data(
