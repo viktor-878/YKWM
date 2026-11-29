@@ -28,7 +28,8 @@ CursorStyle move fleur
 CursorStyle resize fleur
 
 
-Style * TitleAtLeft, SloppyFocus
+Style * TitleAtLeft, ClickToFocus, ClickToFocusRaises, MouseFocusClickRaises, FPClickToFocus
+FocusStyle * ClickToFocus, ClickToFocusRaises, MouseFocusClickRaises, FPClickToFocus
 
 Mouse 1 2 A Close
 Mouse 1 1 A Maximize
