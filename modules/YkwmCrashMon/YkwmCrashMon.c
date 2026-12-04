@@ -764,10 +764,11 @@ static void HangWaitCB(Widget w, XtPointer client, XtPointer call)
     (void)call;
 
     if (wi) {
-        /* Snooze: give it another full timeout before nagging again. */
+        /* Snooze: send a fresh ping and give it another full timeout
+         * before nagging again. SendPing() sets ping_pending, ping_sent
+         * and last_ping, so a window that recovers has a ping to answer. */
         wi->hung = False;
-        wi->ping_pending = True;
-        wi->ping_sent = time(NULL);
+        SendPing(wi);
     }
 
     XtDestroyWidget(XtParent(w));
@@ -1103,13 +1104,10 @@ static void OnWindowDestroyed(Window w)
                   (unsigned long)critical_delay);
     } else if (wi->hung && !wi->forced) {
         /* It stopped responding and then went away. */
-        Tomb t;
         char title[256];
         char text[1024];
         const char *label = DisplayName(wi->name, wi->res_class,
                                         wi->res_name);
-
-        memset(&t, 0, sizeof(t));
 
         if (!RecentlyReported(wi->pid)) {
             snprintf(title, sizeof(title), "%s - Closed", label);
@@ -1426,10 +1424,15 @@ int main(int argc, char **argv)
 
     prev_xerror = XSetErrorHandler(XErrHandler);
 
-    /* _NET_WM_PING replies are sent to the root window with
-     * SubstructureNotify|SubstructureRedirect, so selecting
-     * SubstructureNotify is enough to receive them. */
-    XSelectInput(dpy, Root, SubstructureNotifyMask);
+    /* _NET_WM_PING replies are sent to the root window with an
+     * XSendEvent mask that differs between toolkits. An event sent that
+     * way is delivered to every client that selected at least one event
+     * type in the sender's mask, so we select both SubstructureNotify
+     * (Xlib/GTK style replies) and StructureNotify (toolkits whose reply
+     * mask includes it, such as Qt/xcb). Root only generates
+     * ConfigureNotify for screen changes, and ClientMessageDispatcher
+     * ignores everything but the ping reply, so this has no side effects. */
+    XSelectInput(dpy, Root, SubstructureNotifyMask | StructureNotifyMask);
 
     prev_cm_dispatch = XtSetEventDispatcher(dpy, ClientMessage,
                                             ClientMessageDispatcher);

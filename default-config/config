@@ -22,7 +22,7 @@ Read $./components/crash.fvwm
 
 AddToFunc StartFunction
 + I Exec mpv --no-video $./startup.wav
-+ I Module YkwmSplash
+# + I Module YkwmSplash
 
 Style * BackingStore
 SetEnv XDG_CURRENT_DESKTOP YK:YeKara
