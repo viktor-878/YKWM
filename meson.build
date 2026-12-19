@@ -401,9 +401,9 @@ if xrender.found()
     conf.set10('HAVE_XRENDER', true)
 endif
 
-libyk = cc.find_library('yk', required: true)
-all_found_deps += libyk
-summary_depvals += {'yk': libyk}
+libYk = cc.find_library('Yk', required: true)
+all_found_deps += libYk
+summary_depvals += {'Yk': libYk}
 
 # Hard-coded
 non_configurable_ops = [
